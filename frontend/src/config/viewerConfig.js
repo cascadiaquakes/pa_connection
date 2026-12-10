@@ -103,6 +103,8 @@ export const viewerConfig = {
                 { label: "Last updated", key: "lastUpdated", type: "date", empty: "Not available" },
                 { label: "Review flag", key: "reviewFlag" },
                 { label: "Review note", key: "reviewNote" },
+                { label: "Description", key: "description", type: "paragraph" },
+                { label: "Resources", key: "resources", type: "list" },
                 { label: "Notes", key: "notes" },
             ],
         },
@@ -112,6 +114,8 @@ export const viewerConfig = {
         nodeFields: [
             { key: "orgName", label: "Name", title: true },
             { key: "id", label: "ID" },
+            { key: "description", label: "Description" },
+            { key: "resources", label: "Resources" },
             { key: "notes", label: "Notes" },
             { key: "url", label: "Website" },
             { key: "primary", label: "Primary contact" },
