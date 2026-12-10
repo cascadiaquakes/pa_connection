@@ -75,13 +75,12 @@ def pretty_label(value):
 
 
 def split_categories(value):
-    value = normalize_text(value)
-    if not value:
-        return ["Other"]
     categories = []
-    # Master-sheet multi-value fields are comma-separated. Slashes are part of
-    # valid definition labels such as "Academic / Education".
-    for part in re.split(r"\s*,\s*", value):
+    # Split before normalizing whitespace so Excel line breaks act as separators.
+    # Slashes are part of valid labels such as "Academic / Education".
+    for part in re.split(r"[,\r\n]+", str(value or "")):
+        if not part.strip():
+            continue
         label = pretty_label(part)
         if label not in categories:
             categories.append(label)
@@ -107,13 +106,13 @@ def worksheet_rows(workbook, worksheet_path, shared_strings):
     for row in root.findall(".//main:sheetData/main:row", NS):
         raw_rows.append(
             {
-                column_number(cell.attrib.get("r")): clean(cell_value(cell, shared_strings))
+                column_number(cell.attrib.get("r")): cell_value(cell, shared_strings).strip()
                 for cell in row.findall("main:c", NS)
             }
         )
     if not raw_rows:
         return []
-    headers = {index: value for index, value in raw_rows[0].items() if value}
+    headers = {index: clean(value) for index, value in raw_rows[0].items() if value}
     return [
         {header: row.get(index, "") for index, header in headers.items()}
         for row in raw_rows[1:]
