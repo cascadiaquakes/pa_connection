@@ -38,7 +38,8 @@ NODE_COLUMNS = [
     "orgTypes_json",
     "orgTypePrimary",
     "geoPrimary",
-    "Notes",
+    "Description",
+    "Resources",
     "Primary",
     "2ndry",
     "geoTags_json",
@@ -75,13 +76,12 @@ def pretty_label(value):
 
 
 def split_categories(value):
-    value = normalize_text(value)
-    if not value:
-        return ["Other"]
     categories = []
-    # Master-sheet multi-value fields are comma-separated. Slashes are part of
-    # valid definition labels such as "Academic / Education".
-    for part in re.split(r"\s*,\s*", value):
+    # Split before normalizing whitespace so Excel line breaks act as separators.
+    # Slashes are part of valid labels such as "Academic / Education".
+    for part in re.split(r"[,\r\n]+", str(value or "")):
+        if not part.strip():
+            continue
         label = pretty_label(part)
         if label not in categories:
             categories.append(label)
@@ -107,13 +107,13 @@ def worksheet_rows(workbook, worksheet_path, shared_strings):
     for row in root.findall(".//main:sheetData/main:row", NS):
         raw_rows.append(
             {
-                column_number(cell.attrib.get("r")): clean(cell_value(cell, shared_strings))
+                column_number(cell.attrib.get("r")): cell_value(cell, shared_strings).strip()
                 for cell in row.findall("main:c", NS)
             }
         )
     if not raw_rows:
         return []
-    headers = {index: value for index, value in raw_rows[0].items() if value}
+    headers = {index: clean(value) for index, value in raw_rows[0].items() if value}
     return [
         {header: row.get(index, "") for index, header in headers.items()}
         for row in raw_rows[1:]
@@ -128,13 +128,9 @@ def require_columns(rows, required, sheet_name):
         raise ValueError(f"Sheet {sheet_name!r} is missing columns: {', '.join(missing)}")
 
 
-def combine_notes(row):
-    parts = []
-    for column in ("Summary", "Description of relevant resources"):
-        value = normalize_text(row.get(column))
-        if value and value not in parts:
-            parts.append(value)
-    return "\n\n".join(parts)
+def resource_lines(value):
+    lines = (normalize_text(line) for line in (value or "").splitlines())
+    return "\n".join(line for line in lines if line)
 
 
 def build_node_rows(rows, sheet_name):
@@ -157,7 +153,8 @@ def build_node_rows(rows, sheet_name):
         item = {
             "Organization Name": normalize_text(row.get("name")),
             "Org ID": node_id,
-            "Notes": combine_notes(row),
+            "Description": normalize_text(row.get("Summary")),
+            "Resources": resource_lines(row.get("Description of relevant resources")),
             "Primary": normalize_text(row.get("key_contact")),
             "2ndry": normalize_text(row.get("contact_email") or row.get("contact_url")),
             "url": normalize_text(row.get("url")),

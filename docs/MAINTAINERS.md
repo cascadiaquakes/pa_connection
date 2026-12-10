@@ -93,7 +93,8 @@ Node fields used:
 - `governanceLevelPrimary`
 - `roleTags_json` or `roleTags`
 - `rolePrimary`
-- `Notes`
+- `Description` from the workbook's `Summary` column
+- `Resources` from `Description of relevant resources`, with one resource per nonempty workbook line
 - `Primary`
 - `2ndry`
 - `url`
