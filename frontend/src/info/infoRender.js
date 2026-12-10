@@ -47,9 +47,17 @@ function linkifyText(text) {
     return html + escapeHtml(value.slice(offset));
 }
 
-function renderValueCell(value, { linkifyValues = false } = {}) {
+function renderValueCell(value, type, { linkifyValues = false } = {}) {
     const text = displayValue(value);
-    return linkifyValues ? linkifyText(text) : escapeHtml(text);
+    const renderText = linkifyValues ? linkifyText : escapeHtml;
+    if (type === "list") {
+        const items = text.split(/[\r\n]+/)
+            .map(line => line.trim())
+            .filter(Boolean)
+            .map(line => `<li>${renderText(line)}</li>`);
+        return `<ul class="md-value-list">${items.join("")}</ul>`;
+    }
+    return renderText(text);
 }
 
 export function renderInlineAction(label, dataAttribute, dataValue) {
@@ -65,10 +73,10 @@ export function kvTable(rows, options = {}) {
     return `
     <table class="md-kv" role="presentation">
       <tbody>
-        ${cleanRows.map(([k, v]) => `
+        ${cleanRows.map(([k, v, type]) => `
             <tr>
               <td class="md-k">${escapeHtml(k)}</td>
-              <td class="md-v">${renderValueCell(v, options)}</td>
+              <td class="md-v">${renderValueCell(v, type, options)}</td>
             </tr>
           `).join("")}
       </tbody>

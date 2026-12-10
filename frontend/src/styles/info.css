@@ -85,6 +85,17 @@
     word-break: break-word;
 }
 
+.md-value-list {
+    margin: 0;
+    padding-inline-start: 1.25em;
+    list-style: disc outside;
+    text-align: left;
+}
+
+.md-value-list li + li {
+    margin-top: 0.35em;
+}
+
 .md-v a {
     color: #0b5c68;
     text-decoration: underline;

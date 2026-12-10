@@ -38,7 +38,8 @@ NODE_COLUMNS = [
     "orgTypes_json",
     "orgTypePrimary",
     "geoPrimary",
-    "Notes",
+    "Description",
+    "Resources",
     "Primary",
     "2ndry",
     "geoTags_json",
@@ -127,13 +128,9 @@ def require_columns(rows, required, sheet_name):
         raise ValueError(f"Sheet {sheet_name!r} is missing columns: {', '.join(missing)}")
 
 
-def combine_notes(row):
-    parts = []
-    for column in ("Summary", "Description of relevant resources"):
-        value = normalize_text(row.get(column))
-        if value and value not in parts:
-            parts.append(value)
-    return "\n\n".join(parts)
+def resource_lines(value):
+    lines = (normalize_text(line) for line in (value or "").splitlines())
+    return "\n".join(line for line in lines if line)
 
 
 def build_node_rows(rows, sheet_name):
@@ -156,7 +153,8 @@ def build_node_rows(rows, sheet_name):
         item = {
             "Organization Name": normalize_text(row.get("name")),
             "Org ID": node_id,
-            "Notes": combine_notes(row),
+            "Description": normalize_text(row.get("Summary")),
+            "Resources": resource_lines(row.get("Description of relevant resources")),
             "Primary": normalize_text(row.get("key_contact")),
             "2ndry": normalize_text(row.get("contact_email") or row.get("contact_url")),
             "url": normalize_text(row.get("url")),

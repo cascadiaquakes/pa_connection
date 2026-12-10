@@ -54,6 +54,7 @@ function summarizeNode(n) {
     const detailsRows = detailsConfig.fields.map((field) => [
         field.label,
         detailValue(field, d, { title, shortLabel }),
+        field.type,
     ]);
 
     const skip = new Set([
