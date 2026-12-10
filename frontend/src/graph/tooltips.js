@@ -43,12 +43,12 @@ function buildGridHeaderTooltipContent(node, menuDefinitions) {
     ]);
 }
 
-function createTooltip(node, buildContent, options = {}) {
+function createTooltip(node, content, options = {}) {
     const ref = node.popperRef();
 
     return tippy(document.body, {
         getReferenceClientRect: ref.getBoundingClientRect,
-        content: buildContent(node),
+        content,
         trigger: "manual",
         placement: "top",
         arrow: true,
@@ -59,45 +59,41 @@ function createTooltip(node, buildContent, options = {}) {
     });
 }
 
-export function showTooltip(evt) {
-    const node = evt.target;
+export function initGraphTooltips(cy) {
+    const container = cy.container();
+    const targets = 'node[isGrid != "true"], node[isGridHeader = "true"][isGrid = "true"]';
+    let activeNode;
+    let tip;
 
-    let tip = node.scratch("_tooltip");
-    if (!tip) {
-        tip = createTooltip(node, buildNodeTooltipContent);
-        node.scratch("_tooltip", tip);
+    function dismiss() {
+        tip?.destroy();
+        tip = null;
+        activeNode = null;
     }
 
-    tip.setContent(buildNodeTooltipContent(node));
-    tip.show();
-}
+    cy.on("mouseover mousemove", targets, (evt) => {
+        const node = evt.target;
+        if (node === activeNode || evt.originalEvent?.buttons) return;
+        dismiss();
+        activeNode = node;
+        if (node.data("isGridHeader") === "true") {
+            const definitions = cy.scratch("_menuDefinitions") ?? {};
+            tip = createTooltip(node, buildGridHeaderTooltipContent(node, definitions), {
+                placement: "right",
+                maxWidth: 320,
+            });
+        } else {
+            tip = createTooltip(node, buildNodeTooltipContent(node));
+        }
+        tip.show();
+    });
 
-export function showGridHeaderTooltip(evt) {
-    const node = evt.target;
-    const menuDefinitions = node.cy().scratch("_menuDefinitions") ?? {};
-    const buildContent = (target) => buildGridHeaderTooltipContent(target, menuDefinitions);
-
-    let tip = node.scratch("_gridHeaderTooltip");
-    if (!tip) {
-        tip = createTooltip(node, buildContent, {
-            placement: "right",
-            maxWidth: 320,
-        });
-        node.scratch("_gridHeaderTooltip", tip);
-    }
-
-    tip.setContent(buildContent(node));
-    tip.show();
-}
-
-export function hideTooltip(evt) {
-    const node = evt.target;
-    const tip = node.scratch("_tooltip");
-    if (tip) tip.hide();
-}
-
-export function hideGridHeaderTooltip(evt) {
-    const node = evt.target;
-    const tip = node.scratch("_gridHeaderTooltip");
-    if (tip) tip.hide();
+    cy.on("mouseout remove", targets, (evt) => {
+        if (evt.target === activeNode) dismiss();
+    });
+    container.addEventListener("pointerleave", dismiss);
+    cy.on("destroy", () => {
+        container.removeEventListener("pointerleave", dismiss);
+        dismiss();
+    });
 }
