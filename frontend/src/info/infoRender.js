@@ -76,7 +76,7 @@ export function kvTable(rows, options = {}) {
         ${cleanRows.map(([k, v, type]) => `
             <tr>
               <td class="md-k">${escapeHtml(k)}</td>
-              <td class="md-v">${renderValueCell(v, type, options)}</td>
+              <td class="md-v${type === "paragraph" ? " md-v-paragraph" : ""}">${renderValueCell(v, type, options)}</td>
             </tr>
           `).join("")}
       </tbody>

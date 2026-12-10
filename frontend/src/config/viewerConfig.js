@@ -103,7 +103,7 @@ export const viewerConfig = {
                 { label: "Last updated", key: "lastUpdated", type: "date", empty: "Not available" },
                 { label: "Review flag", key: "reviewFlag" },
                 { label: "Review note", key: "reviewNote" },
-                { label: "Description", key: "description" },
+                { label: "Description", key: "description", type: "paragraph" },
                 { label: "Resources", key: "resources", type: "list" },
                 { label: "Notes", key: "notes" },
             ],
